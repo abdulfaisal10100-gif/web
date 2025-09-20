@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipShop - A Flipkart Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide-react.js"></script>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f2f6;
+        }
+        /* Custom animation for page transitions */
+        .page {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .cart-item-enter {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a href="#" onclick="showPage('home')" class="text-3xl font-bold text-purple-600">FlipShop</a>
+            
+            <div class="hidden md:flex flex-grow max-w-xl mx-4">
+                <input type="text" placeholder="Search for products, brands and more" class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <button class="bg-purple-600 text-white px-4 py-2 rounded-r-md hover:bg-purple-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div id="auth-section">
+                    <button onclick="showPage('login')" id="login-btn" class="hidden md:block bg-gray-100 px-6 py-2 rounded-md text-gray-700 font-medium hover:bg-gray-200 transition">Login</button>
+                    <div id="user-section" class="hidden items-center space-x-2">
+                        <span class="font-medium text-gray-700 hidden lg:block">Welcome!</span>
+                        <button onclick="handleLogout()" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition text-sm font-medium">Logout</button>
+                    </div>
+                </div>
+                <a href="#" onclick="showPage('cart')" class="relative flex items-center text-gray-700 hover:text-purple-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                    <span class="ml-2 hidden sm:block">Cart</span>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-purple-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Home Page -->
+        <div id="home-page" class="page">
+            <!-- Banner Section -->
+            <section class="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg p-8 md:p-12 text-white mb-8 text-center shadow-lg overflow-hidden">
+                <h1 class="text-3xl md:text-5xl font-bold mb-4 animate-pulse">Big Billion Days Are Here!</h1>
+                <p class="text-lg md:text-xl mb-6">Get up to 80% off on electronics, fashion, and more.</p>
+                <a href="#" class="bg-white text-purple-600 font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition transform hover:scale-105">Shop Now</a>
+            </section>
+            
+            <!-- Categories -->
+            <section class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Shop by Category</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/A78BFA/FFFFFF?text=Mobiles" alt="Mobiles" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Mobiles</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/7C3AED/FFFFFF?text=Fashion" alt="Fashion" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Fashion</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/A78BFA/FFFFFF?text=Electronics" alt="Electronics" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Electronics</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/7C3AED/FFFFFF?text=Home" alt="Home" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Home</span>
+                    </div>
+                     <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/A78BFA/FFFFFF?text=Appliances" alt="Appliances" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Appliances</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm text-center hover:shadow-md transition cursor-pointer">
+                        <img src="https://placehold.co/100x100/7C3AED/FFFFFF?text=Grocery" alt="Grocery" class="mx-auto mb-2 rounded-full">
+                        <span class="font-medium text-gray-700">Grocery</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Product Listing -->
+            <section>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Deals of the Day</h2>
+                <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Product cards will be injected here by JavaScript -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Product Page -->
+        <div id="product-page" class="page hidden">
+            <!-- Product details will be injected here by JavaScript -->
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cart-page" class="page hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Your Shopping Cart</h2>
+            <div id="cart-items" class="bg-white p-6 rounded-lg shadow-md">
+                <!-- Cart items will be injected here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-page" class="page hidden">
+            <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8 mt-10">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Login to FlipShop</h2>
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div id="login-error" class="hidden text-red-500 text-center mb-4 font-medium"></div>
+                    <div class="mb-4">
+                        <label for="email" class="block text-gray-700 font-medium mb-2">Email Address</label>
+                        <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="you@example.com">
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 font-medium mb-2">Password</label>
+                        <input type="password" id="password" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 transition">Login</button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="font-bold text-lg mb-4">FlipShop</h3>
+                    <p class="text-gray-400">Your one-stop shop for everything you need. Quality products, unbeatable prices.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Quick Links</h3>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">About Us</a></li>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">Contact Us</a></li>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">Careers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Policy</h3>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">Return Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">Terms of Use</a></li>
+                        <li class="mb-2"><a href="#" class="text-gray-400 hover:text-white">Privacy</a></li>
+                    </ul>
+                </div>
+                 <div>
+                    <h3 class="font-bold text-lg mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">Facebook</a>
+                        <a href="#" class="text-gray-400 hover:text-white">Twitter</a>
+                        <a href="#" class="text-gray-400 hover:text-white">Instagram</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                &copy; 2024 FlipShop Demo. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- MOCK DATA & STATE ---
+        const products = [
+            { id: 1, name: 'Premium Wireless Headphones', price: 1999, image: 'https://placehold.co/400x400/A78BFA/FFFFFF?text=Headphones', description: 'Experience immersive sound with these noise-cancelling headphones. 40-hour battery life.', rating: 4.5, reviews: 120 },
+            { id: 2, name: 'Smart Fitness Watch', price: 2499, image: 'https://placehold.co/400x400/7C3AED/FFFFFF?text=Smart+Watch', description: 'Track your fitness goals with style. Heart rate monitoring, GPS, and waterproof.', rating: 4.8, reviews: 250 },
+            { id: 3, name: 'Modern Ergonomic Chair', price: 8999, image: 'https://placehold.co/400x400/A78BFA/FFFFFF?text=Chair', description: 'Improve your posture and comfort during long work hours. Fully adjustable.', rating: 4.7, reviews: 88 },
+            { id: 4, name: '4K Ultra HD Smart TV', price: 34999, image: 'https://placehold.co/400x400/7C3AED/FFFFFF?text=Smart+TV', description: 'Bring the cinema experience home with this stunning 55-inch 4K Smart TV.', rating: 4.9, reviews: 310 },
+            { id: 5, name: 'Professional DSLR Camera', price: 45999, image: 'https://placehold.co/400x400/A78BFA/FFFFFF?text=Camera', description: 'Capture breathtaking photos and videos with this 24MP DSLR camera kit.', rating: 4.6, reviews: 150 },
+            { id: 6, name: 'Gaming Laptop RTX 4060', price: 99999, image: 'https://placehold.co/400x400/7C3AED/FFFFFF?text=Laptop', description: 'Dominate the competition with the latest generation gaming laptop.', rating: 4.8, reviews: 95 },
+            { id: 7, name: 'Air Purifier with HEPA Filter', price: 7999, image: 'https://placehold.co/400x400/A78BFA/FFFFFF?text=Air+Purifier', description: 'Breathe cleaner air at home. Removes 99.97% of airborne particles.', rating: 4.5, reviews: 112 },
+            { id: 8, name: 'Espresso Coffee Machine', price: 12999, image: 'https://placehold.co/400x400/7C3AED/FFFFFF?text=Coffee+Machine', description: 'Be your own barista. Make delicious espresso, cappuccinos, and lattes at home.', rating: 4.7, reviews: 205 },
+        ];
+        let cart = [];
+        let isLoggedIn = false;
+
+        // --- PAGE ROUTING ---
+        function showPage(pageId) {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('product-page').classList.add('hidden');
+            document.getElementById('cart-page').classList.add('hidden');
+            document.getElementById('login-page').classList.add('hidden');
+            
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // --- AUTH LOGIC ---
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            // Basic validation for demo purposes
+            if (email && password) {
+                isLoggedIn = true;
+                errorDiv.classList.add('hidden');
+                document.getElementById('login-form').reset(); // Clear form
+                updateHeader();
+                showPage('home'); // Go back home after login
+            } else {
+                errorDiv.textContent = 'Please enter both email and password.';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            isLoggedIn = false;
+            updateHeader();
+            showPage('home'); // Go home on logout
+        }
+
+        function updateHeader() {
+            const loginBtn = document.getElementById('login-btn');
+            const userSection = document.getElementById('user-section');
+            if (isLoggedIn) {
+                loginBtn.classList.add('hidden');
+                userSection.classList.remove('hidden');
+                userSection.classList.add('flex');
+            } else {
+                loginBtn.classList.remove('hidden');
+                loginBtn.classList.add('md:block');
+                userSection.classList.add('hidden');
+                userSection.classList.remove('flex');
+            }
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderProducts() {
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+            products.forEach(product => {
+                const productCard = `
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden product-card cursor-pointer" onclick="showProductDetails(${product.id})">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-56 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-gray-800 truncate">${product.name}</h3>
+                            <p class="text-gray-500 text-sm">Up to 60% Off</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-xl font-bold text-gray-900">₹${product.price.toLocaleString('en-IN')}</span>
+                                <span class="bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">${product.rating} ★</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productList.innerHTML += productCard;
+            });
+        }
+
+        function showProductDetails(productId) {
+            const product = products.find(p => p.id === productId);
+            const productPage = document.getElementById('product-page');
+            
+            productPage.innerHTML = `
+                <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                    <button onclick="showPage('home')" class="mb-6 text-purple-600 hover:text-purple-800 font-medium flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left mr-2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                        Back to products
+                    </button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <img src="${product.image.replace('400x400', '600x600')}" alt="${product.name}" class="w-full rounded-lg shadow-md">
+                        </div>
+                        <div>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">${product.name}</h1>
+                            <div class="flex items-center my-4">
+                                <span class="bg-green-500 text-white text-lg font-bold px-4 py-1 rounded-md">${product.rating} ★</span>
+                                <span class="text-gray-500 ml-4">${product.reviews} Ratings & Reviews</span>
+                            </div>
+                            <p class="text-4xl font-extrabold text-purple-600 my-4">₹${product.price.toLocaleString('en-IN')}</p>
+                            <p class="text-gray-600 leading-relaxed">${product.description}</p>
+                            <div class="mt-8">
+                                <button onclick="addToCart(${product.id})" class="w-full bg-purple-600 text-white font-bold py-4 px-6 rounded-lg hover:bg-purple-700 transition transform hover:scale-105 flex items-center justify-center text-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart mr-3"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showPage('product');
+        }
+
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartPage = document.getElementById('cart-page');
+            if (cart.length === 0) {
+                cartPage.innerHTML = `
+                    <div class="text-center py-16">
+                         <h2 class="text-3xl font-bold text-gray-800 mb-2">Your Cart is Empty!</h2>
+                         <p class="text-gray-500 mb-8">Looks like you haven't added anything to your cart yet.</p>
+                         <button onclick="showPage('home')" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-purple-700 transition">Continue Shopping</button>
+                    </div>
+                `;
+                updateCartIcon();
+                return;
+            }
+
+            // Restore original structure if it was replaced by empty message
+            if (!cartItemsContainer) {
+                cartPage.innerHTML = `
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Your Shopping Cart</h2>
+                    <div id="cart-items" class="bg-white p-6 rounded-lg shadow-md"></div>
+                `;
+            }
+            
+            const cartItemsHtml = cart.map(item => `
+                <div class="flex items-center justify-between border-b py-4 cart-item-enter">
+                    <div class="flex items-center">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-md mr-4">
+                        <div>
+                            <p class="font-semibold text-lg">${item.name}</p>
+                            <p class="text-gray-600">₹${item.price.toLocaleString('en-IN')}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                         <div class="flex items-center border rounded">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="px-3 py-1 text-lg font-bold">-</button>
+                            <span class="px-4 py-1">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="px-3 py-1 text-lg font-bold">+</button>
+                        </div>
+                        <p class="font-bold w-24 text-right">₹${(item.price * item.quantity).toLocaleString('en-IN')}</p>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="m8 6 4-4 4 4"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+            document.getElementById('cart-items').innerHTML = `
+                ${cartItemsHtml}
+                <div class="mt-6 flex justify-end items-center">
+                    <span class="text-xl font-bold text-gray-800">Total: ₹${totalPrice.toLocaleString('en-IN')}</span>
+                    <button class="ml-6 bg-green-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-600 transition">Place Order</button>
+                </div>
+            `;
+            updateCartIcon();
+        }
+
+        // --- CART LOGIC ---
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            const cartIcon = document.querySelector('a[onclick*="showPage(\'cart\')"]');
+            cartIcon.classList.add('animate-bounce');
+            setTimeout(() => cartIcon.classList.remove('animate-bounce'), 1000);
+
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            renderCart();
+        }
+        
+        function updateQuantity(productId, change) {
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                cartItem.quantity += change;
+                if (cartItem.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    renderCart();
+                }
+            }
+        }
+        
+        function updateCartIcon() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartIcon();
+            updateHeader();
+        });
+    </script>
+</body>
+</html>
+
